@@ -10,6 +10,8 @@ import subprocess
 import stdutil
 import videoutils
 
+# import ml
+
 hls_url = "https://kan11w.media.kan.org.il/hls/live/2105694/2105694/source1_2.5k/chunklist.m3u8"
 
 
@@ -19,14 +21,14 @@ ffmpeg_command = [
     hls_url,
     "-f",
     "rawvideo",  # Video output format
-    "-pix_fmt",
-    "rgb24",  # Color format for OpenCV
     "-an",
+    "-pix_fmt",
+    "bgr24",  # Color format for OpenCV
     "-",
 ]
 
 info = hlsinfo.get_video_info(hls_url)
-
+print(info)
 fps = info["fps"]
 width = info["width"]
 height = info["height"]

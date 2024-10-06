@@ -1,3 +1,4 @@
+import time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -85,7 +86,9 @@ class SubtitleRenderer:
     def process_frame(self, frame, text):
         """Renders the text if it has changed; otherwise, uses the cached image."""
         # Check if the text has changed
+        # st = time.perf_counter_ns()
         if text != self.cached_text:
+            # print("PERF: new text render cache miss")
             self.cached_text = text
             self.cached_image = self.render_text(text)
 
@@ -100,4 +103,6 @@ class SubtitleRenderer:
 
             frame.paste(text_overlay, (overlay_x, overlay_y), text_overlay)
 
+        # et = time.perf_counter_ns()
+        # print(int((et - st) / (1000 * 1000)))
         return np.array(frame)

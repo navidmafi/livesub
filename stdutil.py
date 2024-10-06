@@ -8,15 +8,23 @@ import typing_extensions as types
 from typing import IO
 
 
-def execute_piped(command: list[str], silent=False):
+def execute_piped(command: list[str], buf: int = -1, silent=False):
     sub = subprocess.Popen(
         command,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL if silent else sys.stdout,
+        bufsize=buf,
     )
     # os.set_blocking(sub.stdout.fileno(), False)
     return sub
+
+
+def dummy_consumer(src: IO[bytes]):
+    print("consuming dummy")
+    chunk = src.read(-1)
+    # if not chunk:
+    # return
 
 
 # def route_in_thread(src, dest, chunk_size=1024 * 32, id=None):
@@ -40,26 +48,22 @@ def route_pipeline(pl: list[types.Callable[[], int]]):
                 break
 
 
+class EndOfFileException(Exception):
+    pass
+
+
 def route_data(src: IO[bytes], dest: IO[bytes], chunk_size: int, id=None) -> int:
-    if not src.readable():
-        print("not readable")
-        return 1
-    try:
-        print(f"\n reading {id}\n")
-        chunk = src.read(chunk_size)
-        print(f"\n read {len(chunk)}\n")
-        if not chunk:
-            print("\n early ret")
-            return 1
-        print(f"\n writing {id}\n")
-        dest.write(chunk)
-        print(f"\n wrote {id}\n")
-        dest.flush()
-        print(f"\n flushed {id}\n")
-        return 0
-    except io.UnsupportedOperation as e:
-        print(e)
-        return 1
+    print(f"\n reading {id}\n")
+    chunk = src.read(chunk_size)
+    print(f"\n read {len(chunk)}\n")
+    if not chunk:
+        raise EndOfFileException()
+    print(f"\n writing {id}\n")
+    dest.write(chunk)
+    print(f"\n wrote {id}\n")
+    dest.flush()
+    print(f"\n flushed {id}\n")
+    return 0
 
 
 def stdoutConsumer(command: list, bufsize: int, callback: types.Callable):

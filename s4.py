@@ -1,10 +1,9 @@
-import subprocess
-import sys
-import stdutil
+import stdutilv2
+
 
 hls_url = "https://kan11w.media.kan.org.il/hls/live/2105694/2105694/source1_2.5k/chunklist.m3u8"
 
-stream_downloader = stdutil.execute_piped(
+stream_downloader = stdutilv2.execute_piped(
     [
         "ffmpeg",
         # "-re",
@@ -36,8 +35,7 @@ stream_downloader = stdutil.execute_piped(
 # )
 
 
-# video_conv = stdutil.execute_piped(["ffmpeg", "-i", "-", "-f", "rawvideo", "-"])
-audio_conv = stdutil.execute_piped(
+audio_conv = stdutilv2.execute_piped(
     [
         "ffmpeg",
         "-i",
@@ -46,28 +44,26 @@ audio_conv = stdutil.execute_piped(
         "wav",
         # "-probesize",
         # "4096",
-        # "-c:a",
-        # "pcm_s16le",  # PCM signed 16-bit little-endian
+        "-c:a",
+        "pcm_s16le",  # PCM signed 16-bit little-endian
         "-vn",
         "-ac",
         "1",
         "-ar",
         "16000",
-        "bobs.wav",
+        "-",
     ],
     silent=False,
 )
-# audio_play = stdutil.execute_piped(
-#     [
-#         "ffplay",
-#         "-i",
-#         "-",
-#         "-nodisp",
-#         # "-f",
-#         # "wav",
-#     ],
-#     True,
-# )
+audio_play = stdutilv2.execute_piped(
+    [
+        "ffplay",
+        "-i",
+        "-",
+        "-nodisp",
+    ],
+    silent=True,
+)
 
 
 # try:
@@ -85,16 +81,13 @@ audio_conv = stdutil.execute_piped(
 # finally:
 #     stream_downloader.stdout.close()
 
-
-stdutil.route_pipeline(
+stdutilv2.route_pipeline(
     [
-        lambda: stdutil.route_data(
+        lambda: stdutilv2.route_data(
             stream_downloader.stdout, audio_conv.stdin, 1024 * 512, id="Down -> conv"
         ),
-        # lambda: stdutil.route_data(
-        #     audio_conv.stdout, audio_play.stdin, 8192, id="CONV -> play"
-        # ),
+        lambda: stdutilv2.route_data(
+            audio_conv.stdout, audio_play.stdin, 8192, id="CONV -> play"
+        ),
     ]
 )
-
-stream_downloader.wait()

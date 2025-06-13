@@ -40,16 +40,6 @@ video_frame_size = width * height * 3
 sr = videoutils.SubtitleRenderer((width, height))
 
 
-def consume(buffer: bytes):
-    frame = np.frombuffer(buffer, np.uint8).reshape([height, width, 3])
-    processed_frame = sr.process_frame(
-        frame,
-        "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است. چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است و برای شرایط فعلی تکنولوژی مورد نیاز و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد",
-    )
-    cv2.imshow("Live Video with Captions", processed_frame)
-    cv2.waitKey(1)
-    stdutil.throttle(buffer, height * width * 3 * fps)
-
 
 ffmpeg_consumer_thread = threading.Thread(
     target=stdutil.stdoutConsumer, args=(ffmpeg_command, video_frame_size, consume)

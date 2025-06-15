@@ -4,10 +4,7 @@ import numpy as np
 
 class ASR:
     def __init__(self) -> None:
-        self.model = WhisperModel(
-            "large-v3", device="cuda", compute_type="int8_float16"
-        )
-
+        self.model = WhisperModel("large-v3", device="cuda", compute_type="default")
         print("created ASR")
 
     def process(self, ab: bytes) -> str:

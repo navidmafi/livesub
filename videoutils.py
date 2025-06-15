@@ -24,6 +24,17 @@ class SubtitleRenderer:
         self.cached_image = None  # Cache for the rendered image
         self.cached_text = ""  # Last rendered text to compare changes
         self.font_size = font_size  # Store font size for height calculations
+        # self.cached_text: str = ""
+        # self.cached_image: np.ndarray | None = None
+
+    # def update(self, text: str) -> None:
+    #     """Call this whenever you have new subtitle text."""
+    #     if text != self.cached_text:
+    #         self.cached_text = text
+    #         if text:
+    #             self.cached_image = self.render_text(text)
+    #         else:
+    #             self.cached_image = None
 
     def render_text(self, text):
         """Renders multi-line text as a small image with stroke."""

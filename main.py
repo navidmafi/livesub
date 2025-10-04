@@ -7,11 +7,14 @@ import signal
 import os
 import time
 import numpy as np
+
+
 import cv2
+
 import mediainfo
 
-# import videoutils
-# import ml
+import videoutils
+
 from fractions import Fraction
 
 logging.basicConfig(
@@ -41,6 +44,12 @@ width, height = stream["width"], stream["height"]
 bytes_per_frame = int(width * height * 3)
 import os
 import subprocess
+
+
+# asr = ml.ASR()
+sr = videoutils.SubtitleRenderer((width, height))
+sr.update("Totally hebrew subtitle")
+
 
 video_r, video_w = os.pipe()
 audio_r, audio_w = os.pipe()
@@ -90,13 +99,14 @@ def consume_video():
         chunk = video_fp.read(bytes_per_frame)
         if not chunk:
             break  # pipe closed
-        frame = np.frombuffer(chunk, np.uint8).reshape((height, width, 3))
-        cv2.imshow("raw", frame)
+        raw_frame = np.frombuffer(chunk, np.uint8).reshape((height, width, 3))
+        proc_frame = sr.process_frame(raw_frame);
+        cv2.imshow("raw", proc_frame)
 
         elapsed = time.time() - last_frame_time
         sleep_time = frame_duration - elapsed
         if sleep_time > 0:
-            time.sleep(sleep_time)
+            time.sleep(sleep_time - 0.001)
         last_frame_time = time.time()
 
         if cv2.waitKey(1) & 0xFF == ord("q"):
@@ -111,6 +121,7 @@ threading.Thread(target=consume_video, daemon=True).start()
 
 try:
     ffmpeg_proc.wait()
+
 except KeyboardInterrupt:
     ffmpeg_proc.terminate()
     ffplay_proc.terminate()

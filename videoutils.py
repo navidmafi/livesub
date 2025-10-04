@@ -24,17 +24,16 @@ class SubtitleRenderer:
         self.cached_image = None  # Cache for the rendered image
         self.cached_text = ""  # Last rendered text to compare changes
         self.font_size = font_size  # Store font size for height calculations
-        # self.cached_text: str = ""
-        # self.cached_image: np.ndarray | None = None
+        self.cached_text: str = ""
+        self.cached_image: np.ndarray | None = None
 
-    # def update(self, text: str) -> None:
-    #     """Call this whenever you have new subtitle text."""
-    #     if text != self.cached_text:
-    #         self.cached_text = text
-    #         if text:
-    #             self.cached_image = self.render_text(text)
-    #         else:
-    #             self.cached_image = None
+    def update(self, text: str) -> None:
+        if text != self.cached_text:
+            self.cached_text = text
+            if text:
+                self.cached_image = self.render_text(text)
+            else:
+                self.cached_image = None
 
     def render_text(self, text):
         """Renders multi-line text as a small image with stroke."""
@@ -94,15 +93,7 @@ class SubtitleRenderer:
 
         return np.array(text_image)
 
-    def process_frame(self, frame, text):
-        """Renders the text if it has changed; otherwise, uses the cached image."""
-        # Check if the text has changed
-        # st = time.perf_counter_ns()
-        if text != self.cached_text:
-            # print("PERF: new text render cache miss")
-            self.cached_text = text
-            self.cached_image = self.render_text(text)
-
+    def process_frame(self, frame):
         if self.cached_image is not None:
             frame = Image.fromarray(frame)
             text_overlay = Image.fromarray(self.cached_image)
